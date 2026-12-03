@@ -432,6 +432,30 @@ end
 -- Esc > Options > AddOns > Gear Glance: a way to the window, the minimap
 -- icon and the key.
 
+-- Blizzard marks some buttons as not clickable through scripted input.
+local function Delegable(button)
+    if type(button) ~= "table" or type(button.IsForbidden) ~= "function" then return false end
+    local ok, forbidden = pcall(button.IsForbidden, button)
+    if not ok or forbidden or not button:IsObjectType("Button") then return false end
+    local aspect = Enum and Enum.ForbiddenAspect and Enum.ForbiddenAspect.ScriptedInput
+    if aspect and type(button.HasAccessConstraints) == "function" and type(button.HasAnyForbiddenAspects) == "function" then
+        local okAccess, constrained = pcall(button.HasAccessConstraints, button)
+        local okScript, scripted = pcall(button.HasAnyForbiddenAspects, button, aspect)
+        if not okAccess or not okScript then return false end
+        if issecretvalue and (issecretvalue(constrained) or issecretvalue(scripted)) then return false end
+        return constrained == false and scripted == false
+    end
+    return true
+end
+
+local function SettingsCloseButton()
+    local panel = SettingsPanel
+    if not panel then return end
+    for _, button in ipairs({ panel.CloseButton, panel.ClosePanelButton }) do
+        if Delegable(button) and button:IsVisible() then return button end
+    end
+end
+
 function A.RegisterSettings()
     if A.settingsCategory or not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory) then
         return
@@ -440,14 +464,23 @@ function A.RegisterSettings()
     local heading = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     heading:SetPoint("TOPLEFT", 16, -16)
     heading:SetText("Gear Glance")
-    local open = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    -- Open hands its hardware click to Settings' own close button, then shows
+    -- the window. Closing Settings from addon code (HideUIPanel) would leave
+    -- Blizzard's gamepad focus state tainted (Forever Windows 1.3.2).
+    local open = CreateFrame("Button", nil, panel, "InsecureActionButtonTemplate,UIPanelButtonTemplate")
     open:SetSize(140, 26)
     open:SetPoint("TOPLEFT", 16, -48)
     open:SetText("Open")
-    open:SetScript("OnClick", function()
-        if SettingsPanel and SettingsPanel:IsShown() and HideUIPanel then HideUIPanel(SettingsPanel) end
-        A.ShowOptions()
-    end)
+    open:RegisterForClicks("LeftButtonUp")
+    open:SetAttribute("useOnKeyDown", false)
+    local function Arm()
+        if InCombat() then return end
+        local close = SettingsCloseButton()
+        open:SetAttribute("type", close and "click" or nil)
+        open:SetAttribute("clickbutton", close)
+    end
+    open:SetScript("PreClick", Arm)
+    open:SetScript("PostClick", function() A.ShowOptions() end)
     Text(panel, "/gg", 168, -54, "GameFontHighlight", nil, NOTE)
     local check = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
     check:SetPoint("TOPLEFT", 14, -86)

@@ -2,6 +2,7 @@
 
 ## 2.6.2
 
+- Settings > AddOns > Gear Glance > Open no longer taints the gamepad UI.
 - The Minimap and Backpack button options no longer redraw every bag slot.
 - The backpack button stays out of the gamepad bag grid, even after a reload in combat.
 

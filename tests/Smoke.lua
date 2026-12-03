@@ -70,6 +70,10 @@ local function Region(kind)
         GetHeight = function(self) return rawget(self, "h") or 37 end,
         SetHeight = function(self, v) self.h = v end,
         IsEnabled = function() return true end,
+        SetAttribute = function(self, k, v) rawset(self, "attrs", rawget(self, "attrs") or {}); self.attrs[k] = v end,
+        GetAttribute = function(self, k) return rawget(self, "attrs") and self.attrs[k] end,
+        IsObjectType = function(self, kind) return self.kind == kind end,
+        IsForbidden = function() return false end,
     }
     return setmetatable(obj, { __index = function(_, key)
         if key == "Text" or key == "text" or key == "Left" or key == "Middle" or key == "Right"
@@ -263,7 +267,9 @@ Settings = {
     RegisterAddOnCategory = function(category) settingsCategories[#settingsCategories + 1] = category end,
 }
 SettingsPanel = Region("Frame")
-function HideUIPanel(f) f:Hide() end
+SettingsPanel.CloseButton = Region("Button")
+SettingsPanel.CloseButton:SetScript("OnClick", function() SettingsPanel:Hide() end)
+function HideUIPanel() error("addon code must not call HideUIPanel") end
 
 -- Load ------------------------------------------------------------------------------------------
 local ns = {}
@@ -668,7 +674,14 @@ local openButton
 for _, c in ipairs(created) do
     if c.parent == ns.settingsPanel and c.kind == "Button" and c.frame.text == "Open" then openButton = c.frame end
 end
-openButton.scripts.OnClick(openButton)
+-- An action button: PreClick arms it, the template hands the click to the
+-- armed button, PostClick opens the window. No Blizzard panel call of ours.
+check(openButton.scripts.OnClick == nil, "Open has no click handler of its own")
+openButton.scripts.PreClick(openButton)
+check(openButton:GetAttribute("type") == "click" and openButton:GetAttribute("clickbutton") == SettingsPanel.CloseButton,
+    "Open hands its click to Settings' close button")
+SettingsPanel.CloseButton.scripts.OnClick(SettingsPanel.CloseButton)
+openButton.scripts.PostClick(openButton)
 check(GearGlanceOptions:IsShown() and not SettingsPanel:IsShown(), "Open closes Settings, opens the window")
 GearGlanceOptions:Hide()
 
