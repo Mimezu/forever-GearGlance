@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.2
+
+- The Minimap and Backpack button options no longer redraw every bag slot.
+- The backpack button stays out of the gamepad bag grid, even after a reload in combat.
+
 ## 2.6.1
 
 - Faster bag repaints while item data loads, and when nothing is marked for sale.
