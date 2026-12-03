@@ -57,8 +57,6 @@ local function Plate(frame, atlas, borderOnly)
     return art
 end
 
-S.Plate = Plate
-
 local function Leather(frame)
     local t = Texture(frame,"Legacy-Challenge-BG","BACKGROUND",-4)
     t:ClearAllPoints(); t:SetPoint("TOPLEFT",3,-3); t:SetPoint("BOTTOMRIGHT",-3,3)
@@ -70,15 +68,6 @@ local function Leather(frame)
             info.topTexCoord+.20*dv,info.bottomTexCoord-.02*dv)
     end
     return t
-end
-
-function S.Panel(frame)
-    if frame.SetBackdrop then frame:SetBackdrop(nil) end
-    local background=Leather(frame)
-    local rim=Plate(frame,"common-button-list-collapseExpand",true)
-    frame.legacyRim=rim
-    frame:HookScript("OnSizeChanged",function() rim:Update() end)
-    return background
 end
 
 function S.Button(button)
@@ -109,7 +98,8 @@ end
 
 -- Legacy window chrome: leather, native border, centered title, close, drag.
 function S.Frame(container,heading)
-    local background=S.Panel(container)
+    if container.SetBackdrop then container:SetBackdrop(nil) end
+    local background=Leather(container)
     local chrome=S.WindowBorder(container)
     -- Atlas corners include transparent padding. Keep leather inside the
     -- visible metal, rather than filling the padding with a black rectangle.
@@ -140,7 +130,6 @@ function S.Frame(container,heading)
 end
 
 function S.WindowBorder(frame)
-    if frame.legacyRim then frame.legacyRim:SetShown(false) end
     local border=CreateFrame("Frame",nil,frame)
     -- Compensate the native layout's external offsets, preserving its artwork.
     border:SetPoint("TOPLEFT",8,-16); border:SetPoint("BOTTOMRIGHT",-4,3)
