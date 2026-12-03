@@ -156,7 +156,7 @@ local MODIFIER_KEYS = { LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true
 local NEVER = { ENTER = true, BACKSPACE = true } -- the chat's
 local keySetters, listening = {}, nil
 
-local function InCombat() return InCombatLockdown and InCombatLockdown() end
+local InCombat = A.InCombat
 
 function A.BoundKey(action)
     local key = GetBindingKey and GetBindingKey(action)
@@ -588,6 +588,8 @@ end
 
 function A.UpdateBagButton()
     if not bagButton then return end
+    -- Made in combat (a /reload mid-fight), it could not be marked then.
+    if A.IgnoreForNavigation then A.IgnoreForNavigation(bagButton) end
     local owner = A.db.bagButton and BagOwner()
     bagButton.owner = owner
     if not owner then bagButton:Hide(); return end

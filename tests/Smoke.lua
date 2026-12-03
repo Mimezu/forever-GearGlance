@@ -631,7 +631,11 @@ GearGlanceBagButton.scripts.OnClick(GearGlanceBagButton, "RightButton")
 check(GearGlanceDB.enabled == true, "and on again")
 GearGlanceBagButton.scripts.OnClick(GearGlanceBagButton, "LeftButton")
 check(not GearGlanceOptions:IsShown(), "left-click toggles the window")
+local realRefresh, repaints = ns.RefreshAll, 0
+ns.RefreshAll = function(...) repaints = repaints + 1; return realRefresh(...) end
 ns.SetOption("bagButton", false)
+ns.RefreshAll = realRefresh
+check(repaints == 0, "the button switch repaints no bag")
 check(not GearGlanceBagButton:IsShown(), "button option hides the button")
 combined:Hide()
 ns.SetOption("bagButton", true)

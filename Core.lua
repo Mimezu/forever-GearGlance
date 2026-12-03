@@ -674,6 +674,7 @@ end
 -- Blizzard's call for addons; out of combat it runs securely.
 
 local function InCombat() return InCombatLockdown and InCombatLockdown() end
+A.InCombat = InCombat
 
 local navIgnored = setmetatable({}, { __mode = "k" })
 function A.IgnoreForNavigation(frame)
@@ -705,7 +706,8 @@ function A.SetOption(key, value)
     if not A.db or A.defaults[key] == nil then return end
     if key == "textSize" then value = math.max(A.TEXT_MIN, math.min(A.TEXT_MAX, value)) end
     A.db[key] = value
-    A.RefreshAll()
+    -- The two button switches change no item marking: no bag repaint.
+    if key ~= "minimapButton" and key ~= "bagButton" then A.RefreshAll() end
     if A.RefreshOptions then A.RefreshOptions() end
     if A.UpdateBagButton then A.UpdateBagButton() end
     if A.UpdateMinimapButton then A.UpdateMinimapButton() end
