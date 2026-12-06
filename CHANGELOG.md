@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.3
+
+- Sale marks belong to their character: marks from another character's save are dropped, never sold.
+
 ## 2.6.2
 
 - Settings > AddOns > Gear Glance > Open no longer taints the gamepad UI.

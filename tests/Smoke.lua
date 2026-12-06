@@ -599,6 +599,25 @@ GearGlanceCharDB.sellItems = {}
 for slot = 1, 8 do bags[0][slot] = nil end
 combined:UpdateItems()
 flush()
+-- The save carries its character: another one's marks are dropped, never sold.
+do
+    local guid = "Player-1-A"
+    _G.UnitGUID = function(unit) return unit == "player" and guid or nil end
+    bags[0][1] = { link = linen, count = 5 }
+    combined:UpdateItems()
+    flush()
+    altClick(1)
+    check(marked(1) and GearGlanceCharDB.guid == "Player-1-A", "a mark on a stamped save")
+    guid = "Player-1-B"
+    combined:UpdateItems()
+    flush()
+    check(not marked(1) and markCount() == 0 and GearGlanceCharDB.guid == "Player-1-B", "another character's marks dropped")
+    _G.UnitGUID = nil
+    GearGlanceCharDB.guid, GearGlanceCharDB.sellItems = nil, {}
+    bags[0][1] = nil
+    combined:UpdateItems()
+    flush()
+end
 
 -- Gamepad UI: our backpack button is never a d-pad cursor stop. (The bag grid
 -- itself lives in Gamepad Companion since its 0.61.0.)

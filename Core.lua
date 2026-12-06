@@ -287,6 +287,15 @@ local function Marks()
     if type(GearGlanceCharDB) ~= "table" then GearGlanceCharDB = {} end
     -- 2.2.x marked every copy of an item (GearGlanceCharDB.sell); those are dropped.
     GearGlanceCharDB.sell = nil
+    -- The save carries its character: marks from another one's save (copied
+    -- over) are dropped, never sold here.
+    local ok, guid = pcall(UnitGUID, "player")
+    if ok and type(guid) == "string" and not (issecretvalue and issecretvalue(guid)) then
+        if GearGlanceCharDB.guid ~= guid then
+            if GearGlanceCharDB.guid ~= nil then GearGlanceCharDB.sellItems = nil end
+            GearGlanceCharDB.guid = guid
+        end
+    end
     if type(GearGlanceCharDB.sellItems) ~= "table" then GearGlanceCharDB.sellItems = {} end
     return GearGlanceCharDB.sellItems
 end
